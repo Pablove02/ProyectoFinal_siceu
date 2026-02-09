@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Profesor</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            text-align: center;
+        }
+
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+        }
+
+        th, td { 
+            border: 1px solid #ddd; 
+            padding: 8px; 
+            text-align: center; 
+        }
+
+        th { 
+            background-color: #f2f2f2;
+         }
+         
+        .form-box { 
+            background: #e9ecef; 
+            padding: 20px; 
+            border-radius: 5px; 
+        }
+
+        .btn { 
+            background-color: #28a745; 
+            color: white; 
+            padding: 10px 15px;
+            border: none; 
+            cursor: pointer; 
+        }
+        .nav { 
+            text-align: right; 
+            margin-bottom: 20px; 
+        }
+
+    .alerta {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        list-style: none;
+    }
+
+
+    .alerta-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+
+
+    .alerta-error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+
+    .materia_eliminar{
+        border: none;
+        background: none; 
+        color: red; 
+        cursor: pointer; 
+        font-weight: bold; 
+        padding: 0 5px;
+    }
+        </style>
+</head>
+<body>
+    <div class="nav">
+        Hola, {{nombre}} | <a href="/logout">Cerrar Sesión</a>
+    </div>
+    <h1>Definir Disponibilidad</h1>
+    <table>
+        <tr>
+            <th>HORAS</th>
+            <th>LUN</th>
+            <th>MAR</th>
+            <th>MIE</th>
+            <th>JUE</th>
+            <th>VIE</th>
+            <th>SAB</th>            
+        </tr>
+            <tbody>
+    {% for hora in horas %}
+    <tr>
+        <td class="fw-bold">{{ hora }}</td>
+
+        {% for dia in dias %}
+            <td>
+                {% for p in propuestas %}
+                
+                    {% if p.dia == dia and p.hora == hora %}
+                        
+                        <div style="background-color: #d1e7dd; padding: 4px; border-radius: 4px; font-size: 0.9em; display: flex; justify-content: space-between; align-items: center;">
+                            
+                            <span>{{ p.materia }}</span>
+
+                            <form action="{{ url_for('eliminar_materia') }}" method="POST" style="margin: 0;">
+                                <input type="hidden" name="materia_eliminar" value="{{ p.materia }}">
+                                <input type="hidden" name="dia_eliminar" value="{{ p.dia }}">
+                                <input type="hidden" name="hora_eliminar" value="{{ p.hora }}">
+                                
+                                <button type="submit" class="materia_eliminar"  onclick="return confirm('¿Seguro que quieres eliminar esta materia?');">
+                                    &times;
+                                </button>
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+                
+                {% endfor %} </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div>
+      {% for category, message in messages %}
+        
+        <p class="alerta alerta-{{ category }}">
+            {{ message }}
+        </p>
+        
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+    <div class="form-box">
+        <h3>Nueva Propuesta</h3>
+        <form method="POST">
+            <label>Materias:</label>
+            <select name="materias" id="materias">
+                {% for m in materias_indv %}
+            <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+            </select>
+            
+            <label>Día:</label>
+            <select name="dia">
+                {% for dia in dias %}
+            <option value="{{ dia }}">{{ dia }}</option>
+                {% endfor %}
+            </select>
+                
+            <label>Horas:</label>
+            <select name="bloques">
+                {% for bloques in horas %}
+            <option value="{{ bloques }}">{{ bloques }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn">Enviar al Coordinador</button>
+        </form>
+
+    </div>
+</body>
+</html>

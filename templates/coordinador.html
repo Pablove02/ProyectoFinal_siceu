@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Coordinador</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px; 
+            text-align: center;
+            background-color: #ffffff;
+            
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            text-align: center;
+        }
+
+        th, td { 
+            border: 1px solid #4e4d4d; 
+            padding: 8px; 
+            text-align: center;
+         }
+
+        th { 
+            background-color: #f2f2f2;
+         }
+
+        .btn-approve { 
+            background-color: #007bff; 
+            color: white; 
+            text-decoration: none; 
+            padding: 5px 10px;
+            border-radius: 3px;
+         }
+
+        .section-title {
+            margin-top: 40px; 
+        }
+
+        .nav { 
+            text-align: right; 
+            margin-bottom: 20px; 
+        }
+
+        .materia_ofertar{
+        border: none;
+        background: none; 
+        color: #28a745; 
+        cursor: pointer; 
+        font-weight: bold; 
+        padding: 0 5px;
+    }
+
+    .alerta {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+    }
+
+     .alerta-success {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+    }
+
+    .alerta-error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+    }
+
+    </style>
+</head>
+<body>
+    <div class="nav">
+        Hola, Coordinador | <a href="/logout">Cerrar Sesión</a>
+    </div>
+    <h2 class="section-title">Disponibilidad de Profesores</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div>
+      {% for category, message in messages %}
+        
+        <p class="alerta alerta-{{ category }}">
+            {{ message }}
+        </p>
+        
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+     <table>
+        <tr>
+            <th>HORAS</th>
+            <th>LUN</th>
+            <th>MAR</th>
+            <th>MIE</th>
+            <th>JUE</th>
+            <th>VIE</th>
+            <th>SAB</th>            
+        </tr>
+            <tbody>
+    {% for hora in horas %}
+    <tr>
+        <td class="fw-bold">{{ hora }}</td>
+
+        {% for dia in dias %}
+            <td>
+                {% for p in propuestas %}
+                
+                    {% if p.dia == dia and p.hora == hora %}
+                       
+                        <div style="background-color: #d1e7dd; padding: 4px; border-radius: 4px; font-size: 0.9em; display: flex; justify-content: space-between; align-items: center;">
+    
+    <div>
+        <span style="font-weight: bold;">{{ p.materia }}</span>
+    </div>
+
+    {% set unique_id = p.materia ~ '|' ~ p.dia ~ '|' ~ p.hora %}
+
+    {% if unique_id in ofertas_realizadas %}
+        
+        <span style="color: #198754; font-weight: bold; font-size: 1.2em;" title="Materia ya publicada">
+            ✅
+        </span>
+
+    {% else %}
+
+        <form action="{{ url_for('guardar_oferta') }}" method="POST" style="margin: 0;">
+    <input type="hidden" name="materia_ofertar" value="{{ p.materia }}">
+    <input type="hidden" name="dia_ofertar" value="{{ p.dia }}">
+    <input type="hidden" name="hora_ofertar" value="{{ p.hora }}">
+    
+    <input type="hidden" name="profesor_ofertar" value="{{ p.profesor or 'Sin Asignar' }}"> 
+    
+    <button type="submit" class="materia_ofertar" onclick="return confirm('¿Seguro que quieres ofertar esta materia?');" 
+            style="border:none; background:none; color:green; cursor:pointer; font-size:1.2em;">
+        &#x2713;
+    </button>
+</form>
+
+    {% endif %}
+
+</div>
+                        
+
+                    {% endif %}
+                
+                {% endfor %} </td>
+        {% endfor %}
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+    <h1>Panel de Coordinación</h1>
+
+<div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;align-items: center;">
+    <h3> Crear Nueva Materia</h3>
+    <form action="{{ url_for('crear_materia_coordinador') }}" method="POST" style="display: flex; gap: 10px;">
+        <input type="text" 
+               name="nombre_materia" 
+               placeholder="Ingrese Nombre de la Materia" 
+               required 
+               style="padding: 8px; flex-grow: 1; border: 1px solid #ccc; border-radius: 4px;">
+        
+        <button type="submit" 
+                style="background-color: #007bff; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                Agregar al Catálogo
+        </button>
+    </form>
+</div>
+<div  style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ddd;text-align: center; align-items: center;">
+    <h3 >Registrar Nuevo Usuario</h3>
+    
+    <form action="{{ url_for('crear_usuario_nuevo') }}" method="POST" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        
+        <input type="text" name="nuevo_user" placeholder="Ingrese Usuario" maxlength="20" required 
+               style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        
+        <input type="text" name="nuevo_pass" placeholder="Ingrese Contraseña" maxlength="8" required
+               style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+        
+        <select name="nuevo_rol" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="profesor">Profesor</option>
+            <option value="alumno">Alumno</option>
+            <option value="coordinador">Coordinador</option>
+        </select>
+        
+        <button type="submit" 
+                style="background-color: #0d47a1; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+            Crear Usuario
+        </button>
+    </form>
+</div>
+</body>
+</html>

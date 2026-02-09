@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="">
+    <title>Iniciar Sesion</title>
+</head>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    font-family: "Roboto", sans-serif ;
+}
+body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f4f7f6;
+
+}
+
+.logo img{
+    width: 250px;
+    height: auto;
+    transition: transform 0.3s;
+}
+
+.logo img:hover {
+    transform: scale(1.05);
+}
+
+.all_contener{
+    display: flex;
+    align-items: center;
+    background-color: #003366;
+    border-radius: 20px;
+    text-align: center;
+}
+
+
+.title{
+    font-size: 2rem;
+    margin-bottom: 50px;
+}
+.form_contener{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 400px;
+    width: 400px;
+    color: #ffff;
+}
+
+.form_contener input,select{
+    height: 30px;
+    width: 300px;
+    padding:5px 10px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+}
+
+
+.forgot_pass{
+    text-align: right;
+    margin: 10px 25px 0px 0px;
+    
+}
+
+.forgot_pass a{
+    text-decoration: none;
+    color: #d4af37;
+}
+
+.forgot_pass a:hover{
+    color: #FFFF;
+    transition: all 0.3s ease;
+    text-decoration: underline;
+}
+
+
+.form_contener button{
+    padding: 10px 30px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+}
+
+.form_contener button:hover{
+    background-color: #d4af37;
+    transform: translateY(-2px);
+}
+
+.alert { 
+    color: #721c24; 
+    background-color: #f8d7da; 
+    padding: 10px; 
+    border-radius: 4px; 
+    margin-bottom: 10px; 
+}
+
+
+
+
+</style>
+<body>
+    <div class="all_contener">
+        
+    
+        <div class="logo">
+            <img src="/static/logo.png" alt="">
+        </div>
+        
+        <div class="form_contener">
+         <form method="post">
+            <h1 class="title">Iniciar Sesion</h1>
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <select name="rol">
+            <option value="alumno">Alumno</option>
+            <option value="profesor">Profesor</option>
+            <option value="coordinador">Coordinador</option>
+        </select>    
+            <input type="text" name="user" placeholder="Usuario" required>
+            <input type="password" name="pass" placeholder="Contraseña" required>
+            <div class="forgot_pass">
+                <a href="#">Olvide Contraseña</a>        
+            </div>
+            <button class="login-button" type="submit" >Iniciar Sesion</button>
+         </form>
+        </div>
+    </div>
+</body>
+</html>

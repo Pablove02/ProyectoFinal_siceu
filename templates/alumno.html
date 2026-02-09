@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Alumno</title>
+    <style>
+        body { font-family: sans-serif; max-width: 950px; margin: 0 auto; padding: 20px; text-align: center; }
+        
+        .form-container {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+        }
+
+        select:disabled { background-color: #e9ecef; cursor: not-allowed; }
+
+        select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-size: 14px; min-width: 150px;}
+        label { font-weight: bold; margin-right: 5px; }
+
+        .btn-inscribir {
+            background-color: #00b050; color: white; padding: 9px 20px; 
+            border: none; cursor: pointer; font-size: 14px; border-radius: 4px; font-weight: bold;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; vertical-align: middle; }
+        th { background-color: #f2f2f2; }
+        
+        .materia-box { background-color: #d1e7dd; color: #0f5132; padding: 5px; border-radius: 4px; font-size: 0.9em; }
+        .nav { text-align: right; margin-bottom: 20px; }
+        .alert { padding: 10px; margin-bottom: 15px; border-radius: 5px; }
+        .alert.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        Hola, <b>{{ session['usuario'] }}</b> | <a href="/logout">Cerrar Sesión</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2>Nueva Inscripción</h2>
+    
+    <div class="form-container">
+        <form action="{{ url_for('alumno_inscripcion') }}" method="POST" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            
+            <div>
+                <label>Materia:</label>
+                <select name="materia" id="select_materia" required onchange="cargarDias()">
+                    <option value="" disabled selected>Seleccione...</option>
+                    {% for m in materias_menu %}
+                        <option value="{{ m }}">{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Día:</label>
+                <select name="dia" id="select_dia" required disabled onchange="cargarHoras()">
+                    <option value="" disabled selected>Primero elija materia...</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Horas:</label>
+                <select name="hora" id="select_hora" required disabled>
+                    <option value="" disabled selected>--:--</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-inscribir">Inscribir Materia</button>
+        </form>
+    </div>
+
+    <h2>Tu Horario Actual</h2>
+    <div style="text-align: right; margin-bottom: 10px;">
+        <a href="{{ url_for('ver_horario_alumno') }}">
+            <button style="background-color: #007bff; color: white; padding: 8px 15px; border:none; border-radius:4px; cursor: pointer;">
+                📄 Generar Comprobante
+            </button>
+        </a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 80px;">HORAS</th>
+                {% for dia in dias %}
+                    <th>{{ dia[:3].upper() }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for hora in horas %}
+            <tr>
+                <td style="font-weight: bold;">{{ hora }}</td>
+                {% for dia in dias %}
+                    <td>
+                        {% for insc in mis_inscripciones %}
+                            {% if insc.dia == dia and insc.hora == hora %}
+                                <div class="materia-box">
+                                    <strong>{{ insc.materia }}</strong><br>
+                                    <span style="font-size: 0.8em;">(Prof: {{ insc.profesor }})</span>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        const datosOfertas = {{ ofertas_data | tojson }};
+
+        function cargarDias() {
+            const materiaSelect = document.getElementById("select_materia");
+            const diaSelect = document.getElementById("select_dia");
+            const horaSelect = document.getElementById("select_hora");
+            
+            const materiaSeleccionada = materiaSelect.value;
+            
+            diaSelect.innerHTML = '<option value="" disabled selected>Seleccione Día...</option>';
+            horaSelect.innerHTML = '<option value="" disabled selected>--:--</option>';
+            horaSelect.disabled = true;
+
+            if (materiaSeleccionada && datosOfertas[materiaSeleccionada]) {
+                diaSelect.disabled = false;
+                
+                
+                const diasDisponibles = Object.keys(datosOfertas[materiaSeleccionada]);
+                
+                
+                diasDisponibles.forEach(dia => {
+                    let option = document.createElement("option");
+                    option.value = dia;
+                    option.text = dia;
+                    diaSelect.add(option);
+                });
+            }
+        }
+
+        function cargarHoras() {
+            const materiaSelect = document.getElementById("select_materia");
+            const diaSelect = document.getElementById("select_dia");
+            const horaSelect = document.getElementById("select_hora");
+
+            const materia = materiaSelect.value;
+            const dia = diaSelect.value;
+
+            
+            horaSelect.innerHTML = '<option value="" disabled selected>Seleccione Hora...</option>';
+            
+            if (materia && dia && datosOfertas[materia][dia]) {
+                horaSelect.disabled = false;
+                
+                
+                const horasDisponibles = datosOfertas[materia][dia];
+                
+                horasDisponibles.forEach(hora => {
+                    let option = document.createElement("option");
+                    option.value = hora;
+                    option.text = hora;
+                    horaSelect.add(option);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

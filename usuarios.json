@@ -1,0 +1,62 @@
+[
+    {
+        "user": "coordinador",
+        "pass": "1234",
+        "rol": "coordinador"
+    },
+    {
+        "user": "profesor",
+        "pass": "1234",
+        "rol": "profesor"
+    },
+    {
+        "user": "alumno",
+        "pass": "1234",
+        "rol": "alumno"
+    },
+    {
+        "user": "Wilmer Calmauta",
+        "pass": "wilmer1",
+        "rol": "profesor"
+    },
+    {
+        "user": "Eleanyer",
+        "pass": "eleanyer1",
+        "rol": "alumno"
+    },
+    {
+        "user": "joe",
+        "pass": "joe1",
+        "rol": "alumno"
+    },
+    {
+        "user": "Vicente",
+        "pass": "vicente1",
+        "rol": "alumno"
+    },
+    {
+        "user": "Pedro Perez",
+        "pass": "pedro1",
+        "rol": "alumno"
+    },
+    {
+        "user": "Juan Ledezma",
+        "pass": "juan1",
+        "rol": "profesor"
+    },
+    {
+        "user": "El Doctor",
+        "pass": "doctor1",
+        "rol": "profesor"
+    },
+    {
+        "user": "Ninoska Cardona",
+        "pass": "ninoska1",
+        "rol": "profesor"
+    },
+    {
+        "user": "rosa",
+        "pass": "rosa1",
+        "rol": "alumno"
+    }
+]

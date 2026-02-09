@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comprobante de Inscripción</title>
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif; /* Tipografía formal */
+            background-color: #525659; /* Fondo gris oscuro fuera de la hoja */
+            margin: 0;
+            padding: 20px;
+        }
+
+        .hoja-papel {
+            background-color: white;
+            width: 210mm; /* Ancho carta/A4 */
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 20mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        /* Encabezado con Título Azul y Logo */
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd; /* Línea decorativa opcional */
+            padding-bottom: 10px;
+        }
+
+        .titulo-principal {
+            color: #003399; /* Azul similar al de la imagen */
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            line-height: 1.2;
+            margin-left: 20px;
+        }
+
+        /* Información del Estudiante */
+        .info-estudiante {
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Estilos Generales de las Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse; /* Esto hace las líneas finas y pegadas */
+            margin-bottom: 20px;
+            font-size: 11px; /* Letra pequeña para que quepa todo */
+        }
+
+        th, td {
+            border: 1px solid black; /* Borde negro fino */
+            padding: 4px;
+            text-align: center;
+        }
+
+        th {
+            background-color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Estilo específico para la primera columna (Horas) */
+        td:first-child, th:first-child {
+            font-weight: bold;
+            width: 80px;
+            background-color: #f9f9f9;
+        }
+
+        /* Títulos de sección */
+        h3 {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 14px;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+
+        /* Botón de descarga (No sale en la impresión) */
+        .btn-imprimir {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-family: sans-serif;
+            font-weight: bold;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        @media print {
+            body { background-color: white; padding: 0; }
+            .hoja-papel { box-shadow: none; margin: 0; width: 100%; padding: 10px; }
+            .btn-imprimir, .volver { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <button onclick="window.print()" class="btn-imprimir">DESCARGAR PDF / IMPRIMIR</button>
+
+    <div class="hoja-papel">
+        
+        <div class="header">
+            <img src="/static/logo.png" 
+                 alt="Logo" style="height: 80px;">
+            
+            <div class="titulo-principal">
+                COMPROBANTE<br>
+                DE INSCRIPCIÓN
+            </div>
+        </div>
+
+        <div class="info-estudiante">
+            ESTUDIANTE: <span style="font-weight: normal;">{{ session['usuario'].upper() }}</span>
+        </div>
+
+        <h3>ASIGNATURAS INSCRITAS</h3>
+<table>
+    <thead>
+        <tr>
+            <th style="width: 50px;">N°</th>
+            <th style="text-align: left; padding-left: 10px;">ASIGNATURA</th>
+            <th>DOCENTE / PROFESOR</th> </tr>
+    </thead>
+    <tbody>
+        {% for item in resumen_materias %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td style="text-align: left; padding-left: 10px; font-weight: bold;">
+                {{ item.materia.upper() }}
+            </td>
+            <td>
+                {{ (item.profesor or "Sin Asignar").upper() }}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+        <br>
+
+        <h3>HORARIO DE CLASES</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ENT / SAL</th> {% for dia in dias %}
+                        <th>{{ dia[:3].upper() }}</th> 
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for hora in horas %}
+                <tr>
+                    <td>{{ hora }}</td>
+
+                    {% for dia in dias %}
+                        <td>
+                            {% for m in mis_materias %}
+                                {% if m.dia == dia and m.hora == hora %}
+                                    <strong>{{ m.materia }}</strong>
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="text-align: center; margin-top: 30px; font-size: 10px;" class="volver">
+            <a href="{{ url_for('alumno_inscripcion') }}" style="color: black; text-decoration: none;">&larr; Volver al sistema</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
